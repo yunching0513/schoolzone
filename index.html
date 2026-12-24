@@ -29,7 +29,12 @@
   <meta name="twitter:title" content="打造夢想街道｜學區道路健檢、街道願景AI探索工具">
   <meta name="twitter:description" content="2023 vs 2026 全國人行道普查：92,326 段逐路段實景疊圖、電線桿障礙物、街景比對。人行道變長了，卻沒有變好走。">
   <meta name="twitter:image" content="https://yunching0513.github.io/taiwan-mobility-atlas/assets/og.png">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@100;300;400;700;900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
+<link rel="preconnect" href="https://wmts.nlsc.gov.tw">
+<!-- 字型不擋首次繪製：先以系統字型顯示，載完再換（display=swap）。只取頁面實際用到的字重。 -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
 <link rel="stylesheet" href="assets/ppgis.css?v=1">
 <style>
@@ -434,6 +439,18 @@ footer .tag.black { background: var(--black); color: var(--white); border-color:
 .video-card { background: var(--white); box-shadow: 0 1px 4px rgba(0,0,0,0.08); padding: 16px; }
 .video-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; background: var(--grey-4); }
 .video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video-play {
+  position: absolute; inset: 0; width: 100%; height: 100%; border: 0; cursor: pointer;
+  background: var(--black); color: var(--white); font-family: var(--font-zh);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px;
+}
+.video-play .vp-icon {
+  width: 68px; height: 68px; border-radius: 50%; background: var(--lime); color: var(--black);
+  display: flex; align-items: center; justify-content: center; font-size: 26px; padding-left: 5px;
+}
+.video-play .vp-label { font-size: 16px; font-weight: 700; letter-spacing: 0.04em; }
+.video-play .vp-note { font-size: 12px; color: var(--grey-3); }
+.video-play:hover .vp-icon, .video-play:focus-visible .vp-icon { background: var(--lime-lt); }
 @media (max-width: 700px) {
   /* shorter, viewport-relative map */
   #segmap { height: 62vh !important; min-height: 400px; }
@@ -650,7 +667,7 @@ body.lang-en .t-en { display: inline; }
 <div class="partner-logos">
   <div class="pl-label t-zh">資料夥伴 · 合作單位</div>
   <div class="pl-label t-en">In partnership with</div>
-  <img src="assets/tcan_vzt_logo.png" alt="TCAN 台灣氣候行動網路 · Vision Zero Taiwan 還路於民行人路權促進會">
+  <img src="assets/tcan_vzt_logo.png" loading="lazy" decoding="async" width="1818" height="490" alt="TCAN 台灣氣候行動網路 · Vision Zero Taiwan 還路於民行人路權促進會">
   <div><a class="pl-visit" href="https://www.visionzero.tw/" target="_blank" rel="noopener noreferrer"><span class="t-zh">還路於民 Vision Zero Taiwan · 官方網站</span><span class="t-en">Vision Zero Taiwan · Official site</span><span class="pl-url">visionzero.tw ↗</span></a></div>
 </div>
 
@@ -659,9 +676,12 @@ body.lang-en .t-en { display: inline; }
   <div class="section-label"><span class="t-zh">📺 示範影片</span><span class="t-en">📺 Demo Video</span></div>
   <div class="video-card">
     <div class="video-frame">
-      <iframe src="https://www.youtube-nocookie.com/embed/5A7puM7b2TQ" title="打造夢想街道 示範影片"
-        loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <!-- 按下才載入 YouTube 播放器（約1.3 MB），不看影片的訪客不必下載 -->
+      <button type="button" class="video-play" id="videoPlay" data-src="https://www.youtube-nocookie.com/embed/5A7puM7b2TQ?autoplay=1">
+        <span class="vp-icon" aria-hidden="true">▶</span>
+        <span class="vp-label"><span class="t-zh">播放示範影片</span><span class="t-en">Play the demo video</span></span>
+        <span class="vp-note"><span class="t-zh">按下後才會連到YouTube載入影片</span><span class="t-en">The player loads from YouTube only after you press play</span></span>
+      </button>
     </div>
   </div>
 </div>
@@ -678,7 +698,6 @@ body.lang-en .t-en { display: inline; }
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script src="assets/protomaps-leaflet.js"></script>
 <script src="data/cities.js"></script>
 <script src="data/townships_en.js"></script>
 <script src="data/sidewalk_national.js"></script>
@@ -693,6 +712,17 @@ body.lang-en .t-en { display: inline; }
   fetch('data/road_safety_gdp.json', { method: 'HEAD', cache: 'no-cache' })
     .then(r => { if (r.ok) document.getElementById('rsLink').hidden = false; })
     .catch(() => {});
+  // 示範影片：按下播放才把 YouTube 的 iframe 放進來
+  document.getElementById('videoPlay').addEventListener('click', function () {
+    const f = document.createElement('iframe');
+    f.src = this.dataset.src;
+    f.title = '打造夢想街道 示範影片';
+    f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    f.allowFullscreen = true;
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
+    this.replaceWith(f);
+    f.focus();
+  });
 </script>
 <script>
 // ── i18n core ──
@@ -1787,7 +1817,19 @@ document.addEventListener('DOMContentLoaded', () => {
       ], labelRules: [],
     });
   }
+  // protomaps-leaflet（約100 kB）只有開啟這三個圖層時才需要，第一次用到再載入
+  let twLib = null;
+  function twEnsureLib() {
+    if (window.protomapsL) return Promise.resolve();
+    if (!twLib) twLib = new Promise((ok, no) => {
+      const s = document.createElement('script');
+      s.src = 'assets/protomaps-leaflet.js'; s.onload = ok; s.onerror = () => { twLib = null; no(new Error('protomaps')); };
+      document.head.appendChild(s);
+    });
+    return twLib;
+  }
   async function twEnsureStats() {
+    await twEnsureLib();
     if (!twStats) { try { twStats = await (await fetch(TW_TILES + 'living_streets_summary.json')).json(); } catch (e) { twStats = {}; } }
     if (!twHStats) { try { twHStats = await (await fetch(TW_TILES + 'hierarchy_stats.json')).json(); } catch (e) { twHStats = {}; } }
   }
