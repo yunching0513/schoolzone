@@ -182,7 +182,7 @@ body { font-family: var(--font-zh); background: var(--grey-4); color: var(--blac
 .sw-name { flex: 1 1 auto; min-width: 0; }
 .sw-name b { font-weight: 600; }
 .sw-metrics { flex: none; color: var(--grey-1); font-family: var(--font-en); font-size: 11px; text-align: right; white-space: nowrap; }
-#wsInfo { position: absolute; top: 12px; left: 56px; z-index: 1000; max-width: 300px;
+#wsInfo { position: absolute; top: 26px; left: 76px; z-index: 1000; max-width: 300px;
   background: var(--white); border: 1px solid var(--grey-3); box-shadow: 0 2px 8px rgba(0,0,0,0.12);
   padding: 10px 12px; font-size: 12px; line-height: 1.55; display: none; }
 #wsInfo .ws-close { position: absolute; top: 4px; right: 7px; cursor: pointer; color: var(--grey-2); font-size: 14px; }
@@ -217,7 +217,7 @@ body { font-family: var(--font-zh); background: var(--grey-4); color: var(--blac
 
 /* Map area */
 .map-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 24px; }
-.map-wrap { background: var(--white); box-shadow: 0 1px 4px rgba(0,0,0,0.08); padding: 16px; }
+.map-wrap { background: var(--white); box-shadow: 0 1px 4px rgba(0,0,0,0.08); padding: 16px; position: relative; }   /* relative：步行圈資訊卡（#wsInfo）要定位在地圖上，而不是整頁的左上角 */
 #map { height: 720px; background: var(--grey-4); border: 1px solid var(--grey-3); }
 
 /* ── Street View comparison mode (§03) ── */
@@ -474,7 +474,8 @@ footer .tag.black { background: var(--black); color: var(--white); border-color:
   .map-legend::-webkit-scrollbar { display: none; }
   .map-legend > * { flex: none; white-space: nowrap; }
   /* walkshed / living-street info card becomes a bottom sheet */
-  #wsInfo { left: 8px; right: 8px; bottom: 8px; top: auto; max-width: none; font-size: 12.5px; }
+  /* 貼齊地圖下緣（地圖高度＝max(62vh, 400px)，外框留白10px），不蓋住下方的提示與圖例 */
+  #wsInfo { left: 18px; right: 18px; top: calc(10px + max(62vh, 400px) - 8px); transform: translateY(-100%); max-width: none; font-size: 12.5px; }
   /* ranking rows: metrics wrap to their own line */
   .sw-row { flex-wrap: wrap; row-gap: 2px; }
   .sw-name { min-width: 55%; }
@@ -504,7 +505,7 @@ footer .tag.black { background: var(--black); color: var(--white); border-color:
   .leaflet-touch .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; font-size: 24px; }
   .sw-row { min-height: 44px; }
   /* 連結上下加大可點範圍；底線改畫在文字下方，外觀不變 */
-  .xlink { padding: 11px 0; margin-top: 0 !important; border-bottom: 0; text-decoration: underline; text-decoration-color: var(--lime); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+  .xlink { padding: 12px 0; margin-top: 0 !important; border-bottom: 0; text-decoration: underline; text-decoration-color: var(--lime); text-decoration-thickness: 2px; text-underline-offset: 5px; }
   #wsInfo .ws-close { top: 0; right: 0; min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center; }
 }
 @media (max-width: 700px) {
@@ -518,6 +519,9 @@ footer .tag.black { background: var(--black); color: var(--white); border-color:
   .xlink { margin-top: 6px; }
   .section-label { margin-bottom: 12px; }
   .filter-bar { margin-bottom: 12px; padding: 10px 12px; }
+}
+@media (pointer: coarse) and (min-width: 701px) {
+  #wsInfo { left: 90px; }   /* 觸控裝置的縮放鈕較寬，資訊卡往右讓開 */
 }
 @media (max-width: 900px) {
   /* 圖層開關：預設收合，展開後換行排列（不再橫向捲動，避免按鈕被切在畫面外） */
