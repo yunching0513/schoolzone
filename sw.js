@@ -1,5 +1,5 @@
 /* Taiwan Street Vision Project — service worker (PWA installability + light offline) */
-const VERSION = 'vzt-atlas-v15';   // bump to invalidate installed-app caches after each release
+const VERSION = 'vzt-atlas-v16';   // bump to invalidate installed-app caches after each release
 const CORE = [
   './',
   './index.html',
@@ -10,7 +10,13 @@ const CORE = [
 ];
 
 // Never runtime-cache the very large per-county datasets (tens of MB each)
-const NO_CACHE = [/\/data\/poles\//, /\/data\/sidewalks26\//];
+const NO_CACHE = [/\/data\/poles\//, /\/data\/sidewalks26\//, /\/data\/tiles\/.*\.pmtiles$/];
+
+// Map tiles live in their own cache so it can be size-capped and survives app updates.
+const TILES = 'vzt-tiles-v1';
+const TILE_LIMIT = 600;
+const TILE_HOSTS = [/(^|\.)basemaps\.cartocdn\.com$/, /^wmts\.nlsc\.gov\.tw$/, /(^|\.)tile\.openstreetmap\.org$/];
+const STATIC_HOSTS = [/^unpkg\.com$/, /^fonts\.googleapis\.com$/, /^fonts\.gstatic\.com$/];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -23,7 +29,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k)));
+    await Promise.all(keys.filter((k) => k !== VERSION && k !== TILES).map((k) => caches.delete(k)));
     await self.clients.claim();
   })());
 });
@@ -39,7 +45,7 @@ self.addEventListener('fetch', (event) => {
       try {
         const net = await fetch(req);
         const cache = await caches.open(VERSION);
-        cache.put(req, net.clone());
+        if (net.ok) cache.put(req, net.clone());
         return net;
       } catch (err) {
         const cached = await caches.match(req);
@@ -66,17 +72,34 @@ self.addEventListener('fetch', (event) => {
   // Live PPGIS data must never be served from cache — always go to the network
   if (/\.supabase\.co$/.test(url.hostname)) return;
 
-  // Cross-origin (map tiles, unpkg, fonts): cache-first runtime
+  // Cross-origin: only cache hosts whose responses are static (libraries, fonts, map tiles).
+  // Everything else — Google Maps / Street View, YouTube, analytics — goes straight to the
+  // network: those scripts carry short-lived tokens and must never be served stale.
+  const isTile = TILE_HOSTS.some((re) => re.test(url.hostname));
+  if (!isTile && !STATIC_HOSTS.some((re) => re.test(url.hostname))) return;
+
   event.respondWith((async () => {
-    const cache = await caches.open(VERSION);
+    const cache = await caches.open(isTile ? TILES : VERSION);
     const cached = await cache.match(req);
     if (cached) return cached;
-    try {
-      const res = await fetch(req);
-      if (res) cache.put(req, res.clone());
-      return res;
-    } catch (err) {
-      return cached || Response.error();
+    const res = await fetch(req);            // a network failure rejects → the browser shows its own error
+    // Opaque (no-cors) responses are how <img> map tiles arrive; anything else must be a real 200.
+    // Error pages and 4xx/5xx are never stored, so one bad tile cannot stick around forever.
+    if (res && (res.ok || res.type === 'opaque')) {
+      cache.put(req, res.clone()).then(() => (isTile ? trim(TILES, TILE_LIMIT) : null)).catch(() => {});
     }
+    return res;
   })());
 });
+
+// Keep the tile cache bounded: drop the oldest entries once it grows past the limit.
+let trimming = false;
+async function trim(name, limit) {
+  if (trimming) return;
+  trimming = true;
+  try {
+    const cache = await caches.open(name);
+    const keys = await cache.keys();
+    for (let i = 0; i < keys.length - limit; i++) await cache.delete(keys[i]);
+  } finally { trimming = false; }
+}
