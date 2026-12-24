@@ -154,9 +154,10 @@ body { font-family: var(--font-zh); background: var(--grey-4); color: var(--blac
 }
 .filter-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .filter-group-label {
-  font-family: var(--font-en); font-size: 9px; letter-spacing: 0.22em;
+  font-family: var(--font-en); font-size: 11px; letter-spacing: 0.14em;
   text-transform: uppercase; color: var(--grey-2); font-weight: 600;
 }
+.filter-group-label .t-zh { font-family: var(--font-zh); letter-spacing: 0.08em; }
 .cat-pill {
   font-size: 11px; font-weight: 400; padding: 6px 11px;
   border: 1px solid var(--grey-3); cursor: pointer;
@@ -526,24 +527,24 @@ body.lang-en .t-en { display: inline; }
 
   <div class="filter-bar">
     <div class="filter-group">
-      <span class="filter-group-label">County</span>
+      <span class="filter-group-label"><span class="t-zh">縣市</span><span class="t-en">County</span></span>
       <select id="segCounty" style="font-family:var(--font-zh);font-size:12px;padding:6px 10px;border:1px solid var(--grey-3);background:var(--white);cursor:pointer"></select>
     </div>
     <div class="filter-group">
-      <span class="filter-group-label">Colour by</span>
+      <span class="filter-group-label"><span class="t-zh">著色依據</span><span class="t-en">Colour by</span></span>
       <span class="cat-pill active" data-segcolor="net"><span class="t-zh">淨寬</span><span class="t-en">Clear width</span></span>
       <span class="cat-pill" data-segcolor="ramp"><span class="t-zh">路緣斜坡</span><span class="t-en">Curb ramps</span></span>
     </div>
     <div class="filter-group">
-      <span class="filter-group-label">Obstacles</span>
+      <span class="filter-group-label"><span class="t-zh">障礙物</span><span class="t-en">Obstacles</span></span>
       <span class="cat-pill" id="polesToggle"><span class="t-zh">⚡ 電線桿</span><span class="t-en">⚡ Utility poles</span></span>
     </div>
     <div class="filter-group">
-      <span class="filter-group-label">Crashes</span>
+      <span class="filter-group-label"><span class="t-zh">事故</span><span class="t-en">Crashes</span></span>
       <span class="cat-pill" id="crashToggle"><span class="t-zh">🔴 A1 事故點</span><span class="t-en">🔴 A1 crash points</span></span>
     </div>
     <div class="filter-group">
-      <span class="filter-group-label">🏫 School zones</span>
+      <span class="filter-group-label"><span class="t-zh">🏫 學校範圍</span><span class="t-en">🏫 School zones</span></span>
       <span class="cat-pill school-lv" data-lv="elementary"><span class="lvdot" style="background:#7C3AED"></span><span class="t-zh">國小</span><span class="t-en">Elementary</span></span>
       <span class="cat-pill school-lv" data-lv="junior"><span class="lvdot" style="background:#0D9488"></span><span class="t-zh">國中</span><span class="t-en">Junior high</span></span>
       <span class="cat-pill school-lv" data-lv="senior"><span class="lvdot" style="background:#DB2777"></span><span class="t-zh">高中職</span><span class="t-en">Senior/voc.</span></span>
@@ -554,13 +555,13 @@ body.lang-en .t-en { display: inline; }
       <span class="cat-pill school-mode active" data-mode="level"><span class="t-zh">依層級</span><span class="t-en">by level</span></span>
       <span class="cat-pill school-mode" data-mode="deficit"><span class="t-zh">依步行不足</span><span class="t-en">by walk-deficit</span></span>
       <span style="width:1px;height:20px;background:var(--grey-3);margin:0 2px"></span>
-      <span class="filter-group-label" style="letter-spacing:0.05em">Walkshed</span>
+      <span class="filter-group-label"><span class="t-zh">步行圈情境</span><span class="t-en">Walkshed</span></span>
       <span class="cat-pill ws-profile" data-wsp="c">🧑 <span class="t-zh">青少年</span><span class="t-en">Teen</span></span>
       <span class="cat-pill ws-profile active" data-wsp="e">👦🧓 <span class="t-zh">孩童・長者</span><span class="t-en">Child &amp; elder</span></span>
       <span class="cat-pill ws-profile" data-wsp="w">♿ <span class="t-zh">輪椅</span><span class="t-en">Wheelchair</span></span>
     </div>
     <div class="filter-group">
-      <span class="filter-group-label">Advocacy</span>
+      <span class="filter-group-label"><span class="t-zh">倡議圖層</span><span class="t-en">Advocacy</span></span>
       <span class="cat-pill" id="lsToggle">🌳 <span class="t-zh">300m 生活街道圈</span><span class="t-en">300 m living streets</span></span>
       <span style="width:1px;height:20px;background:var(--grey-3);margin:0 2px"></span>
       <span class="cat-pill tw-pill" data-tw="lsw">🛣 <span class="t-zh">生活街道候選 ≤12 m</span><span class="t-en">Living-street candidates ≤12 m</span></span>
@@ -624,9 +625,9 @@ body.lang-en .t-en { display: inline; }
     <div class="card-zh"><span class="t-zh">以各校為起點，沿<strong>實際人行道網路</strong>計算 15 分鐘（步行約 1 km、單車約 3 km）可達範圍，量化人行道的<strong>斷裂與欠缺</strong>。不足分數越高＝步行環境越差；「連通率」為可達人行道 ÷ 直線範圍內人行道（越低代表越破碎）。<strong>想看單一學校的可達範圍圖：到上方地圖開啟學校圖層後點擊該校即可。</strong></span><span class="t-en">From each school, 15-minute reach is traced along the <strong>real sidewalk network</strong> (~1 km walk / ~3 km bike), quantifying <strong>fragmentation and gaps</strong>. Higher deficit score = worse; "connectivity" = reachable ÷ straight-line sidewalk (lower = more broken). <strong>To see one school's reach map, enable the school layer on the map above and click the school.</strong></span></div>
     <div id="swStats" class="sw-stats"></div>
     <div class="filter-bar" style="box-shadow:none;padding:14px 0;gap:10px 16px;background:transparent">
-      <div class="filter-group"><span class="filter-group-label">County</span>
+      <div class="filter-group"><span class="filter-group-label"><span class="t-zh">縣市</span><span class="t-en">County</span></span>
         <select id="swCounty" class="sw-sel"></select></div>
-      <div class="filter-group"><span class="filter-group-label">Level</span>
+      <div class="filter-group"><span class="filter-group-label"><span class="t-zh">學校層級</span><span class="t-en">Level</span></span>
         <select id="swLevel" class="sw-sel">
           <option value="">全部層級 / All</option>
           <option value="elementary">國小 Elementary</option>
@@ -636,7 +637,7 @@ body.lang-en .t-en { display: inline; }
           <option value="special">特教 Special ed.</option>
           <option value="other">其他 Other</option>
         </select></div>
-      <div class="filter-group"><span class="filter-group-label">Grade</span>
+      <div class="filter-group"><span class="filter-group-label"><span class="t-zh">不足等級</span><span class="t-en">Grade</span></span>
         <select id="swGrade" class="sw-sel">
           <option value="">全部等級 / All</option>
           <option value="severe">嚴重不足 severe</option>
@@ -834,7 +835,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const cd = (color, zh, en) =>
       `<span style="display:inline-flex;align-items:center;gap:4px;margin-right:8px"><span style="width:9px;height:9px;border-radius:50%;background:${color};border:1.5px solid #FFF;box-shadow:0 0 0 1px ${color}"></span><span class="t-zh">${zh}</span><span class="t-en">${en}</span></span>`;
     const crash = (typeof crashOn !== 'undefined' && crashOn)
-      ? `<span class="legend-title" style="margin-left:10px">A1 · 死亡事故</span>` +
+      ? `<span class="legend-title" style="margin-left:10px"><span class="t-zh">A1 死亡事故</span><span class="t-en">A1 fatal crashes</span></span>` +
         cd('#1A1A1A', '機車', 'motorcycle') + cd('#3A7CC3', '汽/貨車', 'car/truck') +
         cd('#D94F3D', '行人', 'pedestrian') + cd('#E8A825', '慢車', 'bicycle')
       : '';
@@ -852,12 +853,12 @@ document.addEventListener('DOMContentLoaded', () => {
       : '';
     const tw = (typeof twLegendHTML === 'function') ? twLegendHTML() : '';
     if (segState.color === 'ramp') {
-      return `<span class="legend-title">Curb ramps</span>` +
+      return `<span class="legend-title"><span class="t-zh">路緣斜坡</span><span class="t-en">Curb ramps</span></span>` +
         sw('#D94F3D', '該設而未設', 'needed · missing') +
         sw('#A8B200', '已設置', 'installed') +
         sw('#B9B9B9', '無須設置', 'not needed') + pole + crash + school + ls + tw;
     }
-    return `<span class="legend-title">Clear width</span>` +
+    return `<span class="legend-title"><span class="t-zh">淨寬</span><span class="t-en">Clear width</span></span>` +
       sw('#D94F3D', '淨寬 < 1.5 m', '< 1.5 m') +
       sw('#E8A825', '1.5 – 2.5 m', '1.5 – 2.5 m') +
       sw('#A8B200', '≥ 2.5 m', '≥ 2.5 m') +
@@ -1966,8 +1967,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const gSel = document.getElementById('swGrade');
     const cntEl = document.getElementById('swCount');
     const zhBy = {}; (window.CITIES || []).forEach(c => zhBy[c.slug] = c.zh);
-    cSel.innerHTML = `<option value="">${TT('全部縣市 / All', 'All counties')}</option>` +
-      (window.CITIES || []).map(c => `<option value="${c.slug}">${TT(c.zh, c.en)}</option>`).join('');
+    function buildCountySel() {      // 語言切換時重建，保留目前選取的縣市
+      const cur = cSel.value;
+      cSel.innerHTML = `<option value="">${TT('全部縣市', 'All counties')}</option>` +
+        (window.CITIES || []).map(c => `<option value="${c.slug}">${TT(c.zh, c.en)}</option>`).join('');
+      cSel.value = cur;
+    }
+    buildCountySel();
     // Counties with a real-street audit (OSM roads uploaded & processed)
     const STREET_AUDIT_SLUGS = ['chiayi', 'taipei'];
     const streetAudit = {};   // slug -> { name@lon,lat -> metrics }
@@ -2034,7 +2040,7 @@ document.addEventListener('DOMContentLoaded', () => {
     [cSel, lSel, gSel].forEach(el => el.addEventListener('change', render));
     const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { load(); io.disconnect(); } }, { rootMargin: '250px' });
     io.observe(listEl);
-    window.__swRender = () => { if (SW) render(); };
+    window.__swRender = () => { buildCountySel(); if (SW) render(); };
   })();
 
   window.__rerender = () => { renderHero(); buildSegSelect(); renderSegLayer(); };
