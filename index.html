@@ -32,8 +32,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="preconnect" href="https://wmts.nlsc.gov.tw">
-<!-- 字型不擋首次繪製：先以系統字型顯示，載完再換（display=swap）。只取頁面實際用到的字重。 -->
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<!-- 字型不擋首次繪製：先以系統字型顯示，載完再換（display=swap）。只取頁面實際用到的字重。
+     開啟省流量模式或連線是 2G／3G 時不套用網頁字型（中文字型約1.3 MB），直接用系統字型。 -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="var c=navigator.connection;if(!(c&&(c.saveData||/(^|-)(2g|3g)$/.test(c.effectiveType||''))))this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
 <link rel="stylesheet" href="assets/ppgis.css?v=2">
@@ -294,7 +295,7 @@ body { font-family: var(--font-zh); background: var(--grey-4); color: var(--blac
 }
 .map-legend {
   display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 12px 4px 4px;
-  align-items: center; font-family: var(--font-en); font-size: 11px;
+  align-items: center; font-family: var(--font-en); font-size: 12px;
   color: var(--grey-1); letter-spacing: 0.05em;
 }
 .legend-swatch { width: 24px; height: 12px; border: 1px solid var(--black); }
@@ -502,6 +503,8 @@ footer .tag.black { background: var(--black); color: var(--white); border-color:
   .lang-toggle .lt-opt { min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center; }
   .leaflet-touch .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; font-size: 24px; }
   .sw-row { min-height: 44px; }
+  /* 連結上下加大可點範圍；底線改畫在文字下方，外觀不變 */
+  .xlink { padding: 11px 0; margin-top: 0 !important; border-bottom: 0; text-decoration: underline; text-decoration-color: var(--lime); text-decoration-thickness: 2px; text-underline-offset: 5px; }
   #wsInfo .ws-close { top: 0; right: 0; min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center; }
 }
 @media (max-width: 700px) {
@@ -515,9 +518,10 @@ footer .tag.black { background: var(--black); color: var(--white); border-color:
   .xlink { margin-top: 6px; }
   .section-label { margin-bottom: 12px; }
   .filter-bar { margin-bottom: 12px; padding: 10px 12px; }
+}
+@media (max-width: 900px) {
   /* 圖層開關：預設收合，展開後換行排列（不再橫向捲動，避免按鈕被切在畫面外） */
-  .filter-group { flex-wrap: wrap; overflow-x: visible; }
-  .filter-group.fg-main { flex-wrap: nowrap; }
+  .filter-group { width: 100%; flex-wrap: wrap; overflow-x: visible; }
   .filter-more {
     display: inline-flex; align-items: center; gap: 6px; margin-left: auto; min-height: 44px; padding: 8px 12px;
     font-family: var(--font-zh); font-size: 13px; font-weight: 700; color: var(--black);
@@ -530,6 +534,14 @@ footer .tag.black { background: var(--black); color: var(--white); border-color:
   .filter-bar .filter-group-label { flex: 1 1 100%; }
   .filter-bar .fg-main .filter-group-label { flex: none; }
   .filter-group > span[style*="width:1px"] { display: none; }   /* 桌機用的直線分隔，換行排列時不需要 */
+  .filter-bar { margin-bottom: 12px; }
+}
+/* 矮螢幕的筆電（768px 高上下）：標頭留白收緊，第一屏多露出約76px 的地圖 */
+@media (min-width: 901px) and (max-height: 800px) {
+  .shell { padding-top: 28px; }
+  .page-header { margin-bottom: 28px; padding-bottom: 16px; }
+  .section-label { margin-bottom: 14px; }
+  .filter-bar { margin-bottom: 14px; }
 }
 
 /* i18n + logo */
@@ -544,8 +556,8 @@ body.lang-en .t-en { display: inline; }
 }
 .lang-toggle .lt-opt { padding: 6px 12px; cursor: pointer; letter-spacing: 0.08em; color: var(--grey-2); }
 .lang-toggle .lt-opt.active { background: var(--black); color: var(--white); }
-@media (max-width: 700px) {
-  /* 手機：語言切換跟著頁面捲走，不再固定浮在地圖右上角 */
+@media (max-width: 1200px) {
+  /* 手機與平板：語言切換跟著頁面捲走，不再固定浮在地圖右上角 */
   .lang-toggle { position: absolute; }
 }
 
