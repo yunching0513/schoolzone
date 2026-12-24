@@ -379,7 +379,9 @@
           `<button class="ppgis-ok">${esc(okLabel)}</button></div>` +
       `</div>`;
     document.body.appendChild(back);
-    const close = () => back.remove();
+    const onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+    const close = () => { document.removeEventListener('keydown', onKey, true); back.remove(); };
+    document.addEventListener('keydown', onKey, true);
     back.querySelector('.ppgis-x').addEventListener('click', close);
     back.addEventListener('click', e => { if (e.target === back) close(); });
     const ok = back.querySelector('.ppgis-ok');

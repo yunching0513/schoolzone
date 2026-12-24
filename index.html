@@ -36,7 +36,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
-<link rel="stylesheet" href="assets/ppgis.css?v=1">
+<link rel="stylesheet" href="assets/ppgis.css?v=2">
 <style>
 @keyframes pageFadeIn { from { opacity: 0; } to { opacity: 1; } }
 body { animation: pageFadeIn 0.45s ease-out; }
@@ -47,7 +47,7 @@ body { animation: pageFadeIn 0.45s ease-out; }
   --lime-lt:#E8F000;
   --black:  #1A1A1A;
   --grey-1: #4A4A4A;
-  --grey-2: #888888;
+  --grey-2: #6B6B6B;   /* 次要文字：白底對比5.3:1（原 #888 只有3.5:1，未達 WCAG AA） */
   --grey-3: #D0D0D0;
   --grey-4: #F2F2F2;
   --white:  #FFFFFF;
@@ -236,7 +236,7 @@ body { font-family: var(--font-zh); background: var(--grey-4); color: var(--blac
 #svStage .sv-close:hover { background: var(--lime-dk); }
 #svStage .sv-rotate {
   font-family: var(--font-zh); font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em;
-  background: transparent; color: var(--white); border: 1px solid var(--grey-2);
+  background: transparent; color: var(--white); border: 1px solid #888888;
   padding: 6px 11px; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
 }
 #svStage .sv-rotate:hover { border-color: var(--lime); color: var(--lime); }
@@ -294,13 +294,13 @@ body { font-family: var(--font-zh); background: var(--grey-4); color: var(--blac
 }
 .map-legend {
   display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 12px 4px 4px;
-  align-items: center; font-family: var(--font-en); font-size: 10px;
+  align-items: center; font-family: var(--font-en); font-size: 11px;
   color: var(--grey-1); letter-spacing: 0.05em;
 }
 .legend-swatch { width: 24px; height: 12px; border: 1px solid var(--black); }
 .legend-tick { color: var(--grey-2); margin: 0 2px; font-size: 10px; }
 .legend-title {
-  font-family: var(--font-en); font-size: 9px; letter-spacing: 0.22em;
+  font-family: var(--font-en); font-size: 10px; letter-spacing: 0.18em;
   text-transform: uppercase; color: var(--grey-2); margin-right: 8px;
 }
 
@@ -487,6 +487,51 @@ footer .tag.black { background: var(--black); color: var(--white); border-color:
   #svDock { width: 46%; height: 130px; }
 }
 
+/* ── 地圖下方的情境提示、排行榜可點選列 ───────────────────────── */
+.map-hint { font-size: 12px; color: var(--grey-1); padding: 10px 4px 0; line-height: 1.5; min-height: 28px; }
+.sw-hint { font-size: 12px; color: var(--grey-1); margin: 0 0 8px; }
+.sw-row[role="button"] { cursor: pointer; }
+.sw-row[role="button"]:hover { background: var(--grey-4); }
+.filter-more { display: none; }
+
+/* ── 觸控裝置：按鈕至少44px高 ───────────────────────────────── */
+@media (pointer: coarse), (max-width: 700px) {
+  .cat-pill { min-height: 44px; display: inline-flex; align-items: center; gap: 5px; padding: 8px 13px; font-size: 12px; }
+  .cat-pill .lvdot { margin-right: 0; }
+  #segCounty, .sw-sel { min-height: 44px; font-size: 16px !important; }   /* 16px：iOS 才不會在點選時自動放大頁面 */
+  .lang-toggle .lt-opt { min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center; }
+  .leaflet-touch .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; font-size: 24px; }
+  .sw-row { min-height: 44px; }
+  #wsInfo .ws-close { top: 0; right: 0; min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center; }
+}
+@media (max-width: 700px) {
+  /* 訊息條：手機上撐滿寬度，長句才不會被擠成窄窄一欄 */
+  #svToast { left: 12px; right: 12px; transform: none; text-align: center; line-height: 1.5; }
+  /* 標頭留白收緊，地圖才進得了第一屏 */
+  .shell { padding-top: 22px; }
+  .page-header { margin-bottom: 18px; padding-bottom: 12px; gap: 8px; }
+  .page-header .logo-mark { padding: 3px 8px; font-size: 8px; }
+  .page-header .title-zh { font-size: 19px; }
+  .xlink { margin-top: 6px; }
+  .section-label { margin-bottom: 12px; }
+  .filter-bar { margin-bottom: 12px; padding: 10px 12px; }
+  /* 圖層開關：預設收合，展開後換行排列（不再橫向捲動，避免按鈕被切在畫面外） */
+  .filter-group { flex-wrap: wrap; overflow-x: visible; }
+  .filter-group.fg-main { flex-wrap: nowrap; }
+  .filter-more {
+    display: inline-flex; align-items: center; gap: 6px; margin-left: auto; min-height: 44px; padding: 8px 12px;
+    font-family: var(--font-zh); font-size: 13px; font-weight: 700; color: var(--black);
+    background: var(--white); border: 1.5px solid var(--black); cursor: pointer; white-space: nowrap;
+  }
+  .filter-more[aria-expanded="true"] { background: var(--black); color: var(--white); }
+  .filter-more[aria-expanded="true"] .fm-caret { transform: rotate(180deg); }
+  .filter-more .fm-n:not(:empty) { background: var(--lime); color: var(--black); padding: 0 6px; font-family: var(--font-en); font-size: 11px; }
+  .filter-bar.collapsed > .filter-group:not(.fg-main) { display: none; }
+  .filter-bar .filter-group-label { flex: 1 1 100%; }
+  .filter-bar .fg-main .filter-group-label { flex: none; }
+  .filter-group > span[style*="width:1px"] { display: none; }   /* 桌機用的直線分隔，換行排列時不需要 */
+}
+
 /* i18n + logo */
 .t-en { display: none; }
 body.lang-en .t-zh { display: none; }
@@ -499,12 +544,30 @@ body.lang-en .t-en { display: inline; }
 }
 .lang-toggle .lt-opt { padding: 6px 12px; cursor: pointer; letter-spacing: 0.08em; color: var(--grey-2); }
 .lang-toggle .lt-opt.active { background: var(--black); color: var(--white); }
+@media (max-width: 700px) {
+  /* 手機：語言切換跟著頁面捲走，不再固定浮在地圖右上角 */
+  .lang-toggle { position: absolute; }
+}
+
+/* ── 鍵盤與報讀 ─────────────────────────────────────────────── */
+.skip-link {
+  position: absolute; left: 8px; top: -60px; z-index: 5000; padding: 10px 14px;
+  background: var(--black); color: var(--white); font-size: 13px; font-weight: 700; text-decoration: none;
+}
+.skip-link:focus { top: 8px; }
+:focus-visible { outline: 3px solid #1D4ED8; outline-offset: 2px; }
+.cat-pill:focus-visible, .lt-opt:focus-visible, .sw-row:focus-visible { outline: 3px solid #1D4ED8; outline-offset: 2px; position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) {
+  body { animation: none; }
+  * { transition: none !important; scroll-behavior: auto !important; }
+}
 </style>
 </head>
 <body>
 <style>
 </style>
-<div class="lang-toggle" id="langToggle"><span class="lt-opt" data-lang="zh">中</span><span class="lt-opt" data-lang="en">EN</span></div>
+<a class="skip-link" href="#segCounty"><span class="t-zh">跳到地圖控制項</span><span class="t-en">Skip to map controls</span></a>
+<div class="lang-toggle" id="langToggle" role="group" aria-label="語言 Language"><span class="lt-opt" data-lang="zh" lang="zh-Hant" aria-label="中文">中</span><span class="lt-opt" data-lang="en" lang="en" aria-label="English">EN</span></div>
 <div class="shell">
 
 <div class="page-header">
@@ -525,10 +588,12 @@ body.lang-en .t-en { display: inline; }
 <div class="section">
   <div class="section-label"><span class="t-zh">01 — 逐路段地圖</span><span class="t-en">01 — Segment-Level Map</span></div>
 
-  <div class="filter-bar">
-    <div class="filter-group">
+  <div class="filter-bar collapsed" id="segFilters">
+    <div class="filter-group fg-main">
       <span class="filter-group-label"><span class="t-zh">縣市</span><span class="t-en">County</span></span>
-      <select id="segCounty" style="font-family:var(--font-zh);font-size:12px;padding:6px 10px;border:1px solid var(--grey-3);background:var(--white);cursor:pointer"></select>
+      <select id="segCounty" aria-label="縣市 County" style="font-family:var(--font-zh);font-size:12px;padding:6px 10px;border:1px solid var(--grey-3);background:var(--white);cursor:pointer"></select>
+      <!-- 手機才出現：其餘圖層開關預設收合，讓地圖留在第一屏 -->
+      <button type="button" class="filter-more" id="filterMore" aria-expanded="false" aria-controls="segFilters"><span class="t-zh">圖層與篩選</span><span class="t-en">Layers &amp; filters</span><span class="fm-n" id="filterMoreN"></span><span class="fm-caret" aria-hidden="true">▾</span></button>
     </div>
     <div class="filter-group">
       <span class="filter-group-label"><span class="t-zh">著色依據</span><span class="t-en">Colour by</span></span>
@@ -568,13 +633,13 @@ body.lang-en .t-en { display: inline; }
       <span class="cat-pill tw-pill" data-tw="lsw15"><span class="t-zh">＋12–15 m 邊界</span><span class="t-en">+12–15 m borderline</span></span>
       <span class="cat-pill tw-pill" data-tw="hier">🧭 <span class="t-zh">道路層級 Sustainable Safety</span><span class="t-en">Road hierarchy (Sustainable Safety)</span></span>
     </div>
-    <div class="filter-group" style="margin-left:auto">
-      <span class="filter-group-label" id="segCount">—</span>
+    <div class="filter-group fg-main" style="margin-left:auto">
+      <span class="filter-group-label" id="segCount" role="status" aria-live="polite">—</span>
     </div>
   </div>
 
   <div class="map-wrap">
-    <div id="segmap" style="height:640px;background:var(--grey-4);border:1px solid var(--grey-3)"></div>
+    <div id="segmap" role="region" aria-label="人行道地圖 Sidewalk map" style="height:640px;background:var(--grey-4);border:1px solid var(--grey-3)"></div>
     <!-- Street View comparison mode: iframe stage + the Leaflet map docked top-right -->
     <div id="svStage">
       <div class="sv-bar">
@@ -593,6 +658,7 @@ body.lang-en .t-en { display: inline; }
         <div id="svDock"></div>
       </div>
     </div>
+    <div class="map-hint" id="mapHint" role="status" aria-live="polite"></div>
     <div class="map-legend" id="segLegend"></div>
     <div id="wsInfo"></div>
   </div>
@@ -615,7 +681,7 @@ body.lang-en .t-en { display: inline; }
     <div id="albumGrid" class="album-grid"></div>
   </div>
 </div>
-<div id="svToast"></div>
+<div id="svToast" role="status" aria-live="polite"></div>
 
 <!-- 02 — School walkability audit -->
 <div class="section">
@@ -626,9 +692,9 @@ body.lang-en .t-en { display: inline; }
     <div id="swStats" class="sw-stats"></div>
     <div class="filter-bar" style="box-shadow:none;padding:14px 0;gap:10px 16px;background:transparent">
       <div class="filter-group"><span class="filter-group-label"><span class="t-zh">縣市</span><span class="t-en">County</span></span>
-        <select id="swCounty" class="sw-sel"></select></div>
+        <select id="swCounty" class="sw-sel" aria-label="排行榜縣市 Ranking county"></select></div>
       <div class="filter-group"><span class="filter-group-label"><span class="t-zh">學校層級</span><span class="t-en">Level</span></span>
-        <select id="swLevel" class="sw-sel">
+        <select id="swLevel" class="sw-sel" aria-label="學校層級 School level">
           <option value="">全部層級 / All</option>
           <option value="elementary">國小 Elementary</option>
           <option value="junior">國中 Junior high</option>
@@ -638,7 +704,7 @@ body.lang-en .t-en { display: inline; }
           <option value="other">其他 Other</option>
         </select></div>
       <div class="filter-group"><span class="filter-group-label"><span class="t-zh">不足等級</span><span class="t-en">Grade</span></span>
-        <select id="swGrade" class="sw-sel">
+        <select id="swGrade" class="sw-sel" aria-label="不足等級 Deficit grade">
           <option value="">全部等級 / All</option>
           <option value="severe">嚴重不足 severe</option>
           <option value="high">偏高 high</option>
@@ -647,6 +713,7 @@ body.lang-en .t-en { display: inline; }
         </select></div>
       <div class="filter-group" style="margin-left:auto"><span class="filter-group-label" id="swCount">—</span></div>
     </div>
+    <div class="sw-hint"><span class="t-zh">👆 點任一所學校：上方地圖會移到該校，並開啟該層級的學校圖層</span><span class="t-en">👆 Select any school: the map above moves to it and turns on that school-level layer</span></div>
     <div id="swList" class="sw-list"></div>
     <div class="card-zh" style="margin-top:10px;color:var(--grey-2)"><span class="t-zh">方法備註：人行道由「面」段以 15 公尺鄰近門檻接成步行網路（寬幹道視為需穿越的障礙而不連通）；長度以面積÷寬度估算。此為模型近似，用於相對比較與優先排序，非現地量測。離島（澎湖／金門／連江）不在本圖資範圍。已有街道路網資料的縣市另以<strong>真實街道網路</strong>計算，紅字「街道覆蓋」＝步行圈內該有人行道的街道中有人行道者的長度比例、「缺口」＝無人行道街道的公里數。嘉義縣採 OSM 路網（主次要道路與巷弄，不含農路，以 25 公尺鄰近判定）；台北市採<strong>北市府官方 8 公尺以上道路圖資</strong>（含官方人行道面積欄位與路口拓撲，僅計 8 公尺以上道路）。兩者路網基準不同，跨縣市比較時請以量級為準。</span><span class="t-en">Method: sidewalk polygons are linked into a walking graph with a 15 m proximity threshold (wide arterials act as uncrossable breaks); segment length ≈ area ÷ width. A modelled approximation for relative ranking, not field survey. Offshore counties are outside this dataset. Counties with street-network data additionally get a <strong>real street-network</strong> audit — red "street cover" = share (by length) of sidewalk-worthy streets in the walk zone that have a sidewalk, "gap" = km without one. Chiayi uses the OSM network (arterials + lanes, no farm tracks, 25 m proximity test); Taipei uses the <strong>city government's official ≥8 m road inventory</strong> (official sidewalk-area field + junction topology; ≥8 m roads only). Baselines differ — compare across counties by magnitude.</span></div>
   </div>
@@ -659,7 +726,7 @@ body.lang-en .t-en { display: inline; }
     <p><span class="t-zh"><strong>資料來源</strong>：交通部「全國人行道整體區位」開放資料，兩次全國普查快照：2023 年 6 月（83,301 個路段，全國 10,167 公里）、2026 年 6 月（92,326 個路段，全國 10,939 公里）。逐路段欄位包含道路名稱、路段長度、人行道寬度、淨寬（扣除路燈、招牌等障礙物後的可通行寬度）、路緣斜坡設置數量、所在縣市與鄉鎮市區。</span><span class="t-en"><strong>Source</strong>: MOTC's national sidewalk-location open dataset, two nationwide snapshots — June 2023 (83,301 segments, 10,167 km total) and June 2026 (92,326 segments, 10,939 km total). Per-segment fields include road name, segment length, sidewalk width, clear width (net of obstructions such as poles and signage), curb-ramp count, and county/district.</span></p>
     <p><span class="t-zh"><strong>路緣斜坡缺口率怎麼算</strong>：原始欄位 SW_RAMP 是「已設置之路緣斜坡數量」，但若此處本來就不需要斜坡（例如路段中段、無側向通行需求），會標記為「N」（2023）或留空（2026）。我們只在「需要斜坡」的路段中，計算 SW_RAMP 為 0（該裝而未裝）的比例，作為缺口率：這是一個保守、只算「真正缺口」的指標。</span><span class="t-en"><strong>How the ramp gap rate is computed</strong>: the source field SW_RAMP counts installed curb ramps, but is marked "N" (2023) or left blank (2026) where no ramp is needed at all. We compute the gap rate only among segments that DO need a ramp, as the share where SW_RAMP = 0 (needed but not installed) — a conservative measure of genuine gaps only.</span></p>
     <p><span class="t-zh"><strong>已知限制</strong>：2023 年原始資料為 TWD97 二度分帶座標系統（EPSG:3826），2026 年官方已提供 WGS84 版本；本頁的彙整統計僅使用逐路段的「縣市／鄉鎮市區」欄位，未使用逐路段座標，故不受座標系統差異影響。高雄市那瑪夏區與連江縣東引鄉的人行道資料存在於原始資料中，均已計入縣市統計。嘉義縣資料中有 2 筆路段的縣市欄位誤植（應屬嘉義市西區），已於彙整時更正；苗栗縣「頭份市」與彰化縣「員林市」在原始資料中仍使用 2015 年改制前的舊名（頭份鎮／員林鎮），已於彙整時對應至現行名稱。</span><span class="t-en"><strong>Known limitations</strong>: the 2023 source used the TWD97 TM2 coordinate system (EPSG:3826); the 2026 release already ships a WGS84 version. This page's aggregate statistics use only the per-segment county/district fields, never per-segment coordinates, so they are unaffected by the coordinate-system difference. Sidewalk records for 那瑪夏 (Kaohsiung) and 東引鄉 (Lienchiang) are included in the county statistics. Two segments in the Chiayi County file were mistagged (they belong to Chiayi City's West District) and were corrected during aggregation; 頭份/員林 (upgraded from 鎮 to 市 in 2015) are mapped to their current names.</span></p>
-    <p style="font-size:11px;color:var(--grey-2);font-weight:300;line-height:1.8;margin-top:14px;font-family:var(--font-en);letter-spacing:0.05em">
+    <p style="font-size:12px;color:var(--grey-1);font-weight:400;line-height:1.8;margin-top:14px;font-family:var(--font-en);letter-spacing:0.05em">
       Sources · MOTC 全國人行道整體區位資料 (data.gov.tw) · MOI Household Registration dataset 8410 (population) · g0v/twgeojson district boundaries
     </p>
   </div>
@@ -706,7 +773,7 @@ body.lang-en .t-en { display: inline; }
 <script src="data/basemap_config.js?v=1"></script>
 <script src="data/ppgis_config.js?v=2"></script>
 <script src="assets/ppgis.js?v=1"></script>
-<script src="assets/ppgis-ui.js?v=1"></script>
+<script src="assets/ppgis-ui.js?v=2"></script>
 <script src="assets/visits.js?v=1"></script>
 <script>
   // 國際比較頁的資料要另外建置（scripts/build_road_safety.py）；建好之前不顯示入口
@@ -724,6 +791,44 @@ body.lang-en .t-en { display: inline; }
     this.replaceWith(f);
     f.focus();
   });
+</script>
+<script>
+// ── 鍵盤與報讀：.cat-pill／語言切換原本是 <span>，Tab 走不到、報讀也不知道是按鈕 ──
+// 不改既有的 click 處理：只補上 role、tabindex、Enter／空白鍵，並把 .active 同步成 aria-pressed。
+(function () {
+  const SEL = '.cat-pill, .lt-opt';
+  function dress(el) {
+    if (el.dataset.a11y) return;
+    el.dataset.a11y = '1';
+    el.setAttribute('role', 'button');
+    el.tabIndex = 0;
+    el.setAttribute('aria-pressed', el.classList.contains('active') ? 'true' : 'false');
+  }
+  function scan(root) {
+    if (root.matches && root.matches(SEL)) dress(root);
+    if (root.querySelectorAll) root.querySelectorAll(SEL).forEach(dress);
+  }
+  // 純動作按鈕（匯出、清空）沒有開關狀態，不該被念成「未按下」
+  const ACTIONS = ['albumExportCsv', 'albumExportJson', 'albumClear'];
+  document.addEventListener('DOMContentLoaded', () => {
+    scan(document.body);
+    ACTIONS.forEach(id => { const e = document.getElementById(id); if (e) e.removeAttribute('aria-pressed'); });
+    new MutationObserver(muts => muts.forEach(m => {
+      if (m.type === 'childList') m.addedNodes.forEach(n => { if (n.nodeType === 1) scan(n); });
+      else if (m.target.matches && m.target.matches(SEL) && m.target.hasAttribute('aria-pressed')) {
+        const v = m.target.classList.contains('active') ? 'true' : 'false';
+        if (m.target.getAttribute('aria-pressed') !== v) m.target.setAttribute('aria-pressed', v);
+      }
+    })).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const t = e.target;
+    if (!t.matches || !t.matches(SEL + ', .sw-row[role="button"]')) return;
+    e.preventDefault();
+    t.click();
+  });
+})();
 </script>
 <script>
 // ── i18n core ──
@@ -826,7 +931,31 @@ document.addEventListener('DOMContentLoaded', () => {
     return '#A8B200';
   }
 
+  // 地圖下方一行情境提示：觸控裝置沒有滑鼠提示框，這裡說明現在點地圖會發生什麼事
+  function updateMapHint() {
+    const el = document.getElementById('mapHint');
+    if (!el) return;
+    const z = segMap.getZoom();
+    let zh, en;
+    if (polesOn && z < POLE_MIN_ZOOM) {
+      zh = `⚡ 電線桿要放大到街區尺度才會顯示（還要再放大${POLE_MIN_ZOOM - z}級）`;
+      en = `⚡ Utility poles appear at street scale (zoom in ${POLE_MIN_ZOOM - z} more level${POLE_MIN_ZOOM - z > 1 ? 's' : ''})`;
+    } else if (typeof schoolLevels !== 'undefined' && schoolLevels.size) {
+      zh = '👆 點學校範圍：畫出該校的15分鐘步行圈' + (z < 13 ? '（學校在這個比例尺很小，點附近也可以）' : '');
+      en = '👆 Select a school outline to draw its 15-minute walkshed' + (z < 13 ? ' (schools are tiny at this scale; near is enough)' : '');
+    } else if (z < 15) {
+      zh = '🔍 人行道在這個比例尺很細：放大到街道尺度後，點路段可開啟街景比對';
+      en = '🔍 Sidewalks are thin at this scale: zoom in to street level, then select a segment to compare with Street View';
+    } else {
+      zh = '👆 點路段：開啟街景比對；點沒有人行道資料的位置，也會開啟該點街景';
+      en = '👆 Select a segment for Street View; selecting a spot without sidewalk data opens Street View there too';
+    }
+    const html = `<span class="t-zh">${zh}</span><span class="t-en">${en}</span>`;
+    if (el.innerHTML !== html) el.innerHTML = html;
+  }
+
   function segLegendHTML() {
+    updateMapHint();
     const sw = (color, zh, en) =>
       `<span style="display:inline-flex;align-items:center;gap:5px;margin-right:10px"><span class="legend-swatch" style="background:${color}"></span><span class="t-zh">${zh}</span><span class="t-en">${en}</span></span>`;
     const pole = polesOn
@@ -1554,7 +1683,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('svToast');
     el.textContent = msg; el.style.display = 'block';
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.style.display = 'none'; }, 1800);
+    toastTimer = setTimeout(() => { el.style.display = 'none'; }, Math.max(1800, String(msg).length * 110));   // 字多就留久一點，來得及讀完
   }
   function captureView() {
     if (!svPoint) return;
@@ -1643,13 +1772,14 @@ document.addEventListener('DOMContentLoaded', () => {
     a.href = URL.createObjectURL(new Blob([text], { type: mime }));
     a.download = name; a.click(); URL.revokeObjectURL(a.href);
   }
+  const albumEmptyMsg = () => toast(TT('相簿還是空的：先在街景模式按「📸 收藏此景」，再來匯出', 'The album is empty: save a view in Street View first, then export'));
   document.getElementById('albumExportJson').addEventListener('click', () => {
-    if (!album.length) return;
+    if (!album.length) return albumEmptyMsg();
     albumDownload('street_album.json', 'application/json',
       JSON.stringify(album.map(it => ({ ...it, image: svStaticUrl(it, '640x480'), streetview: svGmapsLink(it) })), null, 2));
   });
   document.getElementById('albumExportCsv').addEventListener('click', () => {
-    if (!album.length) return;
+    if (!album.length) return albumEmptyMsg();
     const esc = s => `"${String(s == null ? '' : s).replace(/"/g, '""')}"`;
     const rows = [['date', 'road', 'district', 'county', 'lat', 'lng', 'heading', 'note', 'streetview_link', 'image_url']];
     album.forEach(it => rows.push([
@@ -1709,6 +1839,21 @@ document.addEventListener('DOMContentLoaded', () => {
       if (pointInGeom(lng, lat, f.geometry)) return f;
     }
     return null;
+  }
+
+  function schoolNear(latlng, px) {
+    if (!schoolData) return null;
+    ensureSchoolIndex();
+    const p0 = segMap.latLngToContainerPoint(latlng);
+    let best = null, bd = px;
+    for (let i = 0; i < schoolData.features.length; i++) {
+      const f = schoolData.features[i];
+      if (!schoolLevels.has(grpOf(f.properties.lv))) continue;
+      const bb = schoolBBoxes[i];
+      const d = p0.distanceTo(segMap.latLngToContainerPoint([(bb[1] + bb[3]) / 2, (bb[0] + bb[2]) / 2]));
+      if (d < bd) { bd = d; best = f; }
+    }
+    return best;
   }
 
   // ── 300 m living-street advocacy circles ────────────────────────────
@@ -1935,6 +2080,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const hit = twPick(e.latlng);
       if (hit) { twShow(hit); return; }
     }
+    if (schoolLevels.size && schoolData && segMap.getZoom() < 15) {
+      // 全縣視野下學校只有幾個像素，手指點不中：沒有直接點到時，取最近的一所（容許範圍內）
+      const near = schoolNear(e.latlng, window.matchMedia('(pointer: coarse)').matches ? 28 : 12);
+      if (near) { showWalkshed(near.properties, e.latlng); return; }
+    }
     if (segMap.getZoom() >= 15) enterSVAt(e.latlng);     // street-scale only, so pan-clicks at county zoom don't open SV
   });
   document.querySelectorAll('.cat-pill.school-lv').forEach(pill => {
@@ -1984,7 +2134,22 @@ document.addEventListener('DOMContentLoaded', () => {
         .catch(() => { streetAudit[slug] = {}; });
     }
     const saOf = x => (streetAudit[x.slug] || {})[`${x.name}@${x.lon.toFixed(4)},${x.lat.toFixed(4)}`];
-    let SW = null, loading = false;
+    let SW = null, loading = false, shown = [];
+    // 點排行榜的學校：地圖切到該縣市、開啟該層級的學校圖層、移到該校
+    async function goSchool(x) {
+      if (!x || x.lat == null || x.lon == null) return;
+      const g = grpOf(x.lv);
+      if (segState.slug !== x.slug && bySlugZh[x.slug]) { sel.value = x.slug; await loadSegCounty(x.slug); }
+      const pill = document.querySelector(`.cat-pill.school-lv[data-lv="${g}"]`);
+      if (pill && !schoolLevels.has(g)) pill.click();
+      segMap.setView([x.lat, x.lon], 16);
+      document.getElementById('segmap').scrollIntoView({ block: 'center' });
+      toast(TT(`地圖已移到「${x.name}」：點學校範圍可畫出15分鐘步行圈`, `Map moved to ${x.name}: select its outline for the 15-minute walkshed`));
+    }
+    listEl.addEventListener('click', e => {
+      const row = e.target.closest('.sw-row[data-i]');
+      if (row) goSchool(shown[+row.dataset.i]);
+    });
     function render() {
       if (!SW) return;
       const cv = cSel.value, lv = lSel.value, gv = gSel.value;
@@ -2014,13 +2179,20 @@ document.addEventListener('DOMContentLoaded', () => {
           })()
         : '';
       statsEl.innerHTML += auditStat;
+      shown = rows.slice(0, 300);
+      if (!rows.length) {
+        listEl.innerHTML = `<div class="sw-row" style="color:var(--grey-1)">${TT(
+          '沒有符合條件的學校。離島（澎湖、金門、連江）不在這項分析的圖資範圍內；可以改選其他縣市，或把層級、等級改回「全部」。',
+          'No schools match. The outlying islands (Penghu, Kinmen, Lienchiang) are outside this analysis; choose another county, or set level and grade back to “All”.')}</div>`;
+        return;
+      }
       listEl.innerHTML = rows.slice(0, 300).map((x, i) => {
         const conn = x.conn != null ? Math.round(Math.min(x.conn, 1) * 100) : '—';
         const a = saOf(x);
         const street = a && !a.isolated
           ? ` · <span style="color:#B91C1C">${TT('街道覆蓋', 'street cover')} ${a.cover != null ? Math.round(a.cover * 100) + '%' : '—'} · ${TT('缺口', 'gap')} ${a.gap_km}km</span>`
           : '';
-        return `<div class="sw-row">` +
+        return `<div class="sw-row" role="button" tabindex="0" data-i="${i}">` +
           `<span class="rank">${i + 1}</span>` +
           `<span class="sw-badge" style="background:${GRADE_COLOR[x.grade]}">${x.score}</span>` +
           `<span class="sw-name"><b>${x.name}</b> · <span style="color:var(--grey-2)">${TT(LV_ZH[grpOf(x.lv)], LV_EN[grpOf(x.lv)])} · ${TT(zhBy[x.slug] || '', enCounty(zhBy[x.slug] || ''))}</span></span>` +
@@ -2043,7 +2215,44 @@ document.addEventListener('DOMContentLoaded', () => {
     window.__swRender = () => { buildCountySel(); if (SW) render(); };
   })();
 
-  window.__rerender = () => { renderHero(); buildSegSelect(); renderSegLayer(); };
+  // ── 手機：圖層開關收合／展開，並在地圖不在畫面上時回報操作結果 ──
+  (() => {
+    const bar = document.getElementById('segFilters'), more = document.getElementById('filterMore'), nEl = document.getElementById('filterMoreN');
+    const DEFAULTS = '[data-segcolor], .school-mode, .ws-profile';   // 一定有一個是選取狀態，不算「已開啟的圖層」
+    function count() {
+      const n = [...bar.querySelectorAll('.cat-pill.active')].filter(p => !p.matches(DEFAULTS)).length;
+      nEl.textContent = n ? String(n) : '';
+      more.setAttribute('aria-label', TT(`圖層與篩選${n ? `（已開啟${n}個圖層）` : ''}`, `Layers and filters${n ? ` (${n} layer${n > 1 ? 's' : ''} on)` : ''}`));
+    }
+    more.addEventListener('click', () => {
+      const open = bar.classList.toggle('collapsed') === false;
+      more.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    const mapShown = () => {
+      const r = document.getElementById('segmap').getBoundingClientRect();
+      const v = Math.max(0, Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0));
+      return v / Math.min(r.height, window.innerHeight);
+    };
+    const below = () => (document.getElementById('segmap').getBoundingClientRect().top > 0 ? TT('往下捲看地圖 ↓', 'scroll down to the map ↓') : TT('往上捲看地圖 ↑', 'scroll up to the map ↑'));
+    bar.addEventListener('click', e => {
+      const pill = e.target.closest('.cat-pill');
+      if (!pill) return;
+      setTimeout(() => {
+        count();
+        if (mapShown() >= 0.3) return;
+        const name = pill.innerText.trim().replace(/\s+/g, ' ');   // innerText：只取目前語言顯示的那一段
+        const on = pill.classList.contains('active');
+        toast(TT(`${on ? '已開啟' : '已關閉'}「${name}」：${below()}`, `${name}: ${on ? 'on' : 'off'}, ${below()}`));
+      }, 0);
+    });
+    sel.addEventListener('change', () => {
+      if (mapShown() < 0.3) toast(TT(`已切換到${sel.options[sel.selectedIndex].text}：${below()}`, `Switched to ${sel.options[sel.selectedIndex].text}, ${below()}`));
+    });
+    window.__filterCount = count;
+    count();
+  })();
+
+  window.__rerender = () => { renderHero(); buildSegSelect(); renderSegLayer(); if (window.__filterCount) window.__filterCount(); };
   loadSegCounty(segState.slug);
   setTimeout(() => segMap.invalidateSize(), 300);
 
